@@ -226,4 +226,32 @@ class CsvWriterJvmIoTest {
         // Each row: 200 fields × 1 char + 199 commas = 399 chars + "\r\n"; 50 rows × 401 = 20050 bytes.
         raw.toByteArray().size shouldBe 50 * (200 + 199 + 2)
     }
+
+    @Test
+    fun write_stream_finishesStatefulCharsetWithoutClosingStream() {
+        val raw = ByteArrayOutputStream()
+        val counting = CountingOutputStream(raw)
+        val charset = Charset.forName("ISO-2022-JP")
+        val writer = CsvWriter(CsvWriterConfig(outputLastLineTerminator = false))
+        writer.write(listOf(listOf("あ")), counting, charset = charset.name())
+        raw.toByteArray().toList() shouldBe "あ".toByteArray(charset).toList()
+        counting.write(",A".toByteArray(charset))
+        String(raw.toByteArray(), charset) shouldBe "あ,A"
+        counting.closeCount shouldBe 0
+        counting.flushCount shouldBeGreaterThanOrEqual 1
+    }
+
+    @Test
+    fun writeNullable_stream_finishesStatefulCharsetWithoutClosingStream() {
+        val raw = ByteArrayOutputStream()
+        val counting = CountingOutputStream(raw)
+        val charset = Charset.forName("ISO-2022-JP")
+        val writer = CsvWriter(CsvWriterConfig(outputLastLineTerminator = false))
+        writer.writeNullable(listOf(listOf<String?>(null, "あ")), counting, charset = charset.name())
+        raw.toByteArray().toList() shouldBe ",あ".toByteArray(charset).toList()
+        counting.write(",A".toByteArray(charset))
+        String(raw.toByteArray(), charset) shouldBe ",あ,A"
+        counting.closeCount shouldBe 0
+        counting.flushCount shouldBeGreaterThanOrEqual 1
+    }
 }
