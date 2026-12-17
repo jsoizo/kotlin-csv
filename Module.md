@@ -249,6 +249,14 @@ the last row is followed by a line terminator. RFC 4180 §2 allows either
 form; the default matches Excel and Google Sheets. An empty input sequence
 produces an empty output sequence regardless of the flag.
 
+With `outputLastLineTerminator = false`, a final row containing only one
+unquoted empty field has no characters of its own. It cannot be recovered
+by the reader: for example, a single empty string in `CANONICAL` mode
+produces the same empty output as no rows. Use `ALL` or `NON_NUMERIC` to
+quote an empty string, or keep the trailing terminator enabled. A single
+`null` field is always unquoted, so keep the terminator enabled for that
+case. When reading these rows, leave `skipEmptyLine` disabled.
+
 ## I/O-layer behaviour
 
 The I/O extensions accept a `Sink` / `Path` / file-path string directly, or
