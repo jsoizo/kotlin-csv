@@ -16,7 +16,7 @@ plugins {
 }
 
 group = "com.jsoizo"
-version = "2.1.1"
+version = "2.1.2-SNAPSHOT"
 val projectName = "kotlin-csv"
 val isSnapshot = version.toString().endsWith("-SNAPSHOT")
 
