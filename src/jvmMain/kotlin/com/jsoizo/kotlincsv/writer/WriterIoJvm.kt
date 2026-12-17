@@ -50,12 +50,12 @@ fun CsvWriter.write(
     charset: String = "UTF-8",
     options: CsvWriteIoOptions = CsvWriteIoOptions(),
 ) {
-    val writer = BufferedWriter(OutputStreamWriter(stream, Charset.forName(charset)))
+    val writer = BufferedWriter(OutputStreamWriter(NonClosingOutputStream(stream), Charset.forName(charset)))
     if (options.prependBom) {
         writer.write(BOM_STRING)
     }
     appendRows(rows, config, writer)
-    writer.flush()
+    writer.close()
 }
 
 /**
@@ -68,12 +68,12 @@ fun CsvWriter.writeNullable(
     charset: String = "UTF-8",
     options: CsvWriteIoOptions = CsvWriteIoOptions(),
 ) {
-    val writer = BufferedWriter(OutputStreamWriter(stream, Charset.forName(charset)))
+    val writer = BufferedWriter(OutputStreamWriter(NonClosingOutputStream(stream), Charset.forName(charset)))
     if (options.prependBom) {
         writer.write(BOM_STRING)
     }
     appendNullableRows(rows, config, writer)
-    writer.flush()
+    writer.close()
 }
 
 /** @see writeToFile */
@@ -107,3 +107,11 @@ fun CsvWriter.writeNullable(
     charset: String = "UTF-8",
     options: CsvWriteIoOptions = CsvWriteIoOptions(),
 ) = writeNullable(rows.asSequence(), stream, charset, options)
+
+// Closing the writer finishes stateful charset encoders without closing the caller's stream.
+private class NonClosingOutputStream(private val stream: OutputStream) : OutputStream() {
+    override fun write(b: Int) = stream.write(b)
+    override fun write(b: ByteArray, off: Int, len: Int) = stream.write(b, off, len)
+    override fun flush() = stream.flush()
+    override fun close() = flush()
+}
