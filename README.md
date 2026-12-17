@@ -262,7 +262,9 @@ For Japanese text, use `"windows-31j"` (alias `"MS932"`) rather than Java's
 BOM stripping on read defaults to ON (matches Excel-produced files):
 
 ```kotlin
-reader.readFromFile(File("data.csv"), options = CsvReadIoOptions(stripBom = false))
+val rowsWithBom = reader.readFromFile(File("data.csv"), options = CsvReadIoOptions(stripBom = false)) {
+    it.toList()
+}
 
 writer.writeToFile(rows, File("out.csv"), options = CsvWriteIoOptions(prependBom = true))
 ```
